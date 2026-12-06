@@ -53,7 +53,7 @@ def write_atomically(path: Path, content: str) -> None:
     data = content.encode("utf-8")
     fd, temp_name = tempfile.mkstemp(
         dir=str(path.parent),
-        prefix=f".{path.name}.",
+        prefix=f"{path.name}.",
         suffix=".tmp",
     )
     temp_path = Path(temp_name)
@@ -62,6 +62,9 @@ def write_atomically(path: Path, content: str) -> None:
             handle.write(data)
             handle.flush()
             os.fsync(handle.fileno())
+        # mkstemp creates mode 0600; the grader reads outputs as another
+        # user, so publish with mode 0644 (readable by any user).
+        os.chmod(temp_path, 0o644)
         os.replace(temp_path, path)
     except BaseException:
         try:
